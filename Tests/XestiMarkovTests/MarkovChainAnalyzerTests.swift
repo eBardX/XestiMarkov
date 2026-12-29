@@ -364,4 +364,23 @@ extension MarkovChainAnalyzerTests {
         #expect(actualSnapshot.inContextMap.count == expectedSnapshot.inContextMap.count)
         #expect(actualSnapshot.outContextMap.count == expectedSnapshot.outContextMap.count)
     }
+
+    //
+    // A seeded generator chooses among transitions in the order the Markov chain holds them, so a
+    // merge must record them in an order that's the same in every process.
+    //
+    @Test
+    func merge_recordsTransitionsInAFixedOrder() throws {
+        let source = try #require(MarkovChain<Int>(maximumOrder: 2))
+        let merged = try #require(MarkovChain<Int>(maximumOrder: 2))
+
+        source.analyzer().analyze(sequence: (0..<100).map { ($0 * $0) % 37 })
+        merged.analyzer().merge(source)
+
+        let expected = source.filtered { _ in true }.snapshot
+        let actual = merged.snapshot
+
+        #expect(actual.inContextMap.indexToElement == expected.inContextMap.indexToElement)
+        #expect(actual.outContextMap.indexToElement == expected.outContextMap.indexToElement)
+    }
 }

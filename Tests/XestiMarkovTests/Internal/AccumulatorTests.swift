@@ -80,6 +80,23 @@ extension AccumulatorTests {
         #expect(accum.count == expectedValue)
     }
 
+    //
+    // So that saving the same Markov chain twice gives the same file.
+    //
+    @Test
+    func encode_writesTransitionsInOrder() throws {
+        var accum = Accumulator()
+
+        for index in (0..<100).reversed() {
+            accum.increment(inIndex: index / 10, outIndex: index % 10)
+        }
+
+        let data = try JSONEncoder().encode(accum)
+        let entries = try JSONDecoder().decode([[Int]].self, from: data)
+
+        #expect(entries == (0..<100).map { [$0 / 10, $0 % 10, 1] })
+    }
+
     @Test
     func extractElements_empty() {
         let accum = Accumulator()

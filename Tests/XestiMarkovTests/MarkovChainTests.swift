@@ -11,6 +11,29 @@ struct MarkovChainTests {
 
 extension MarkovChainTests {
     @Test
+    func analyzer_concurrentUse_recordsEverything() async throws {
+        let taskCount = 8
+        let repeatCount = 50
+        let markovChain = try #require(MarkovChain<String>(maximumOrder: 1))
+
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<taskCount {
+                group.addTask {
+                    for _ in 0..<repeatCount {
+                        markovChain.analyzer().analyze(sequence: ["a", "b"])
+                    }
+                }
+            }
+        }
+
+        // Two zeroth-order transitions, plus begin → "a" → "b" → .end.
+        let transitions = allTransitions(of: markovChain)
+
+        #expect(transitions.count == 5)
+        #expect(transitions.allSatisfy { $0.weight == UInt(taskCount * repeatCount) })
+    }
+
+    @Test
     func codable() throws {
         let original = try #require(MarkovChain<String>(maximumOrder: 2))
 
@@ -27,6 +50,28 @@ extension MarkovChainTests {
         #expect(decodedSnapshot.accumulator.count == origSnapshot.accumulator.count)
         #expect(decodedSnapshot.inContextMap.count == origSnapshot.inContextMap.count)
         #expect(decodedSnapshot.outContextMap.count == origSnapshot.outContextMap.count)
+    }
+
+    @Test
+    func codable_preservesTransitions() throws {
+        let original = try #require(MarkovChain<String>(maximumOrder: 2))
+
+        original.analyzer().analyze(sequences: [["a", "b", "c", "a", "b"], ["b", "a"]])
+
+        let data = try JSONEncoder().encode(original)
+        let decoded = try JSONDecoder().decode(MarkovChain<String>.self, from: data)
+
+        #expect(!decoded.isEmpty)
+        #expect(allTransitions(of: decoded) == allTransitions(of: original))
+    }
+
+    @Test
+    func decode_missingDataThrows() {
+        let data = Data(#"{"maximumOrder": 1}"#.utf8)
+
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(MarkovChain<String>.self, from: data)
+        }
     }
 
     @Test

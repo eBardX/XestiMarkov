@@ -57,8 +57,8 @@ public protocol MarkovChainGenerator<State>: Sendable {
     /// produced, whichever comes first. Returns an empty array when `limit` is
     /// less than or equal to zero.
     ///
-    /// - Parameter states: The preceding states to continue.
-    /// - Parameter limit:  The maximum number of states to generate.
+    /// - Parameter states:  The preceding states to continue.
+    /// - Parameter limit:   The maximum number of states to generate.
     ///
     /// - Returns:  An array of newly generated states, possibly shorter than
     ///             `limit`.
@@ -161,8 +161,8 @@ extension MarkovChainGenerator {
     /// This default implementation tracks the accumulated history, starting
     /// with `states`, and calls ``next(after:)`` at each step.
     ///
-    /// - Parameter states: The preceding states to continue.
-    /// - Parameter limit:  The maximum number of states to generate.
+    /// - Parameter states:  The preceding states to continue.
+    /// - Parameter limit:   The maximum number of states to generate.
     ///
     /// - Returns:  An array of newly generated states, possibly shorter than
     ///             `limit`.

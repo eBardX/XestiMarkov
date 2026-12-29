@@ -52,8 +52,10 @@ var backingOff = MarkovChain<String>.generator(trying: generator,
 let anotherWord = backingOff.generate(upTo: 12).joined()
 ```
 
-Every generator accepts an optional random number generator; pass a
-``SeededRandomNumberGenerator`` to make generation reproducible.
+Every generator that does its own sampling accepts an optional random number
+generator; pass a ``SeededRandomNumberGenerator`` to make generation
+reproducible. Looping and fallback generators only delegate to the generators
+they wrap, so seed those instead.
 
 ## Topics
 

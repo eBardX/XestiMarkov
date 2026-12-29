@@ -1,5 +1,6 @@
 // © 2026 John Gary Pusey (see LICENSE.md)
 
+import Foundation
 import Testing
 @testable import XestiMarkov
 
@@ -105,4 +106,14 @@ internal func verifyContextSequenceAppend<State>(_ inContexts: [Context<State>],
                limit: limit ?? expectedContexts.count)
 
     #expect(Array(seq) == expectedContexts)
+}
+
+internal func verifyTrapMessage(_ result: ExitTest.Result?,
+                                _ expectedMessage: String,
+                                sourceLocation: SourceLocation = #_sourceLocation) {
+    let output = String(bytes: result?.standardErrorContent ?? [],
+                        encoding: .utf8)
+
+    #expect(output?.contains(expectedMessage) == true,
+            sourceLocation: sourceLocation)
 }

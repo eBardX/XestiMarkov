@@ -16,6 +16,16 @@ extension MarkovChainTransitionTargetTests {
     }
 
     @Test
+    func hashable() {
+        let targets: Set<MarkovChain<String>.Transition.Target> = [.end, .state("a"), .end, .state("b"), .state("a")]
+
+        #expect(targets.count == 3)
+        #expect(targets.contains(.end))
+        #expect(targets.contains(.state("a")))
+        #expect(targets.contains(.state("b")))
+    }
+
+    @Test
     func inequality() {
         let end = MarkovChain<String>.Transition.Target.end
         let state1 = MarkovChain<String>.Transition.Target.state("a")

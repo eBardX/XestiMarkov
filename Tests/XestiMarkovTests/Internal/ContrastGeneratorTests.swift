@@ -86,6 +86,21 @@ extension ContrastGeneratorTests {
     }
 
     @Test
+    func next_terminal_returnsNil() throws {
+        let mc = try #require(MarkovChain<String>(maximumOrder: 1))
+
+        // Deterministic: begin → "a" → .end
+        mc.analyzer().analyze(sequence: ["a"])
+
+        let source: any MarkovChain<String>.Generator = try #require(SimpleGenerator(markovChain: mc,
+                                                                                     order: 1))
+
+        var gen = ContrastGenerator(source: source, contrast: 2.0)
+
+        #expect(gen.next(after: ["a"]) == nil)
+    }
+
+    @Test
     func next_unknownContext_returnsNil() throws {
         let mc = try #require(MarkovChain<String>(maximumOrder: 1))
 
@@ -116,6 +131,41 @@ extension ContrastGeneratorTests {
 
             #expect(abs(total - 1.0) < 1e-9)
         }
+    }
+
+    @Test
+    func weights_extremeContrast_equalWeights_staysEven() throws {
+        let mc = try #require(MarkovChain<String>(maximumOrder: 1))
+
+        mc.analyzer().analyze(sequences: [["a"], ["b"]])
+
+        let source: any MarkovChain<String>.Generator = try #require(SimpleGenerator(markovChain: mc,
+                                                                                     order: 1))
+
+        // 0.5 raised to 1e6 would underflow to zero for both states.
+        let gen = ContrastGenerator(source: source, contrast: 1e6)
+        let weights = gen.weights(after: .begin)
+
+        #expect(weights.map(\.target) == [.state("a"), .state("b")])
+        #expect(weights.map(\.weight) == [0.5, 0.5])
+    }
+
+    @Test
+    func weights_extremeContrast_unequalWeights_selectsMostProbable() throws {
+        let mc = try #require(MarkovChain<String>(maximumOrder: 1))
+
+        mc.analyzer().analyze(sequences: [["a"], ["b"], ["b"], ["b"]])
+
+        let source: any MarkovChain<String>.Generator = try #require(SimpleGenerator(markovChain: mc,
+                                                                                     order: 1))
+
+        var gen = ContrastGenerator(source: source, contrast: 1e6)
+
+        let weights = gen.weights(after: .begin)
+
+        #expect(weights.map(\.target) == [.state("a"), .state("b")])
+        #expect(weights.map(\.weight) == [0.0, 1.0])
+        #expect(gen.next(after: []) == "b")
     }
 
     @Test

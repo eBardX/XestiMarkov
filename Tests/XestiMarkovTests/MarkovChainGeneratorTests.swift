@@ -407,6 +407,51 @@ extension MarkovChainGeneratorTests {
     }
 
     @Test
+    func generator_blending_customWeights_emptySources_traps() async {
+        let result = await #expect(processExitsWith: .failure,
+                                   observing: [\.standardErrorContent]) {
+            _ = MarkovChain<String>.generator(blending: []) { _, _ in [] }
+        }
+
+        verifyTrapMessage(result, "sources must not be empty")
+    }
+
+    @Test
+    func generator_blending_fixedWeights_emptySources_traps() async {
+        let result = await #expect(processExitsWith: .failure,
+                                   observing: [\.standardErrorContent]) {
+            let sources: [(any MarkovChain<String>.Generator, weight: Double)] = []
+
+            _ = MarkovChain<String>.generator(blending: sources)
+        }
+
+        verifyTrapMessage(result, "sources must not be empty")
+    }
+
+    @Test
+    func generator_blending_fixedWeights_invalidWeight_traps() async {
+        let result1 = await #expect(processExitsWith: .failure,
+                                    observing: [\.standardErrorContent]) {
+            let chain = try #require(MarkovChain<String>(maximumOrder: 1))
+            let source = try #require(chain.generator())
+
+            _ = MarkovChain<String>.generator(blending: [(source, weight: 0.0)])
+        }
+
+        verifyTrapMessage(result1, "every weight must be a finite positive Double")
+
+        let result2 = await #expect(processExitsWith: .failure,
+                                    observing: [\.standardErrorContent]) {
+            let chain = try #require(MarkovChain<String>(maximumOrder: 1))
+            let source = try #require(chain.generator())
+
+            _ = MarkovChain<String>.generator(blending: [(source, weight: .infinity)])
+        }
+
+        verifyTrapMessage(result2, "every weight must be a finite positive Double")
+    }
+
+    @Test
     func generator_blending_fixedWeights_producesValues() throws {
         let chain1 = try #require(MarkovChain<String>(maximumOrder: 1))
 
@@ -515,6 +560,19 @@ extension MarkovChainGeneratorTests {
 
         // contrast 1.0 → identity transform; ratio should remain 3:1.
         #expect(abs(aWeight / bWeight - 3.0) < 1e-9)
+    }
+
+    @Test
+    func generator_contrast_nonpositive_traps() async {
+        let result = await #expect(processExitsWith: .failure,
+                                   observing: [\.standardErrorContent]) {
+            let chain = try #require(MarkovChain<String>(maximumOrder: 1))
+            let source = try #require(chain.generator())
+
+            _ = MarkovChain<String>.generator(contrasting: source, by: 0.0)
+        }
+
+        verifyTrapMessage(result, "contrast must be positive")
     }
 
     @Test
@@ -714,6 +772,20 @@ extension MarkovChainGeneratorTests {
     }
 
     @Test
+    func generator_ignoresLaterTraining() throws {
+        let chain = try #require(MarkovChain<String>(maximumOrder: 1))
+
+        chain.analyzer().analyze(sequence: ["a", "b"])
+
+        var gen = try #require(chain.generator(order: 1))
+
+        chain.analyzer().analyze(sequence: ["x", "y"])
+
+        #expect(gen.weights(after: .begin).map(\.target) == [.state("a")])
+        #expect(gen.generate(upTo: 10) == ["a", "b"])
+    }
+
+    @Test
     func generator_interpolating_fullyArrived() throws {
         let chain1 = try #require(MarkovChain<String>(maximumOrder: 1))
 
@@ -764,6 +836,22 @@ extension MarkovChainGeneratorTests {
         let result = gen.generate(upTo: 10)
 
         #expect(result == ["a", "b", "c"])
+    }
+
+    @Test
+    func generator_interpolating_nonpositiveSteps_traps() async {
+        let result = await #expect(processExitsWith: .failure,
+                                   observing: [\.standardErrorContent]) {
+            let chain = try #require(MarkovChain<String>(maximumOrder: 1))
+            let source = try #require(chain.generator())
+
+            _ = MarkovChain<String>.generator(interpolating: source,
+                                              to: source,
+                                              over: 0,
+                                              along: LinearInterpolator())
+        }
+
+        verifyTrapMessage(result, "steps must be positive")
     }
 
     @Test

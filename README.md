@@ -39,8 +39,10 @@ return `any MarkovChain<State>.Generator`:
  `generator(looping:)`                              | Restarts another generator whenever it reaches the end
  `generator(trying:otherwise:committing:)`          | Falls back to a secondary generator when the primary yields nothing
 
-Every generator accepts an optional random number generator; pass a
-`SeededRandomNumberGenerator` to make generation reproducible.
+Every generator that does its own sampling accepts an optional random number
+generator; pass a `SeededRandomNumberGenerator` to make generation
+reproducible. Looping and fallback generators only delegate to the generators
+they wrap, so seed those instead.
 
 ## <a name="requirements">Requirements</a>
 

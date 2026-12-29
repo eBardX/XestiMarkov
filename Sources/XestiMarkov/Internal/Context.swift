@@ -97,15 +97,15 @@ extension Context {
              (.zero, .end):
             false
 
-        case let (.sequence(seq), _):
-            seq.last?.canAppend(context: context) ?? false
-
         case (.begin, .end),
              (.begin, .single),
              (.single, .end),
              (.single, .single),
              (.zero, .single):
             true
+
+        case let (.sequence(seq), _):
+            seq.last?.canAppend(context: context) ?? false
         }
     }
 
@@ -238,6 +238,9 @@ extension Context: Codable {
 // MARK: - Comparable
 
 extension Context: Comparable {
+
+    // MARK: Internal Type Methods
+
     internal static func < (lhs: Self,
                             rhs: Self) -> Bool {
         switch (lhs, rhs) {

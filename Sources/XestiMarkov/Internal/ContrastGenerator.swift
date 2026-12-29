@@ -38,8 +38,8 @@ extension ContrastGenerator {
     // MARK: Internal Instance Methods
 
     internal mutating func next(after states: [State]) -> State? {
-        let src: Source = states.isEmpty ? .begin : .states(states)
-        let distribution = weights(after: src)
+        let source: Source = states.isEmpty ? .begin : .states(states)
+        let distribution = weights(after: source)
 
         guard let target = sample(from: distribution,
                                   using: &rng)
@@ -58,14 +58,19 @@ extension ContrastGenerator {
         guard !rawWeights.isEmpty
         else { return [] }
 
-        let total = rawWeights.reduce(0.0) { $0 + $1.weight }
+        let maximumWeight = rawWeights.reduce(0.0) { max($0, $1.weight) }
 
-        guard total > 0
+        guard maximumWeight > 0
         else { return [] }
 
+        //
+        // Scale by the largest weight, so that the likeliest target always
+        // contributes 1. Were the weights scaled to probabilities instead, a
+        // large exponent could underflow every one of them to zero:
+        //
         let exponent = contrast
         let contrastedWeights = rawWeights.map { (target: $0.target,
-                                                  weight: pow($0.weight / total,
+                                                  weight: pow($0.weight / maximumWeight,
                                                               exponent))
         }
 

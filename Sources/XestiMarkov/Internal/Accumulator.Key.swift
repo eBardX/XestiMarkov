@@ -16,6 +16,9 @@ extension Accumulator {
 // MARK: - Comparable
 
 extension Accumulator.Key: Comparable {
+
+    // MARK: Internal Type Methods
+
     internal static func < (lhs: Self,
                             rhs: Self) -> Bool {
         (lhs.inIndex, lhs.outIndex) < (rhs.inIndex, rhs.outIndex)

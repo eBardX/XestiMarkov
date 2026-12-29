@@ -45,6 +45,21 @@ extension LoopingGeneratorTests {
     }
 
     @Test
+    func generate_limitZero() throws {
+        let chain = try #require(MarkovChain<String>(maximumOrder: 1))
+
+        chain.analyzer().analyze(sequence: ["a"])
+
+        let source: any MarkovChain<String>.Generator = try #require(SimpleGenerator(markovChain: chain,
+                                                                                     order: 1))
+
+        var gen = LoopingGenerator(source: source)
+
+        #expect(gen.generate(upTo: 0).isEmpty)
+        #expect(gen.generate(upTo: -1).isEmpty)
+    }
+
+    @Test
     func generate_until_loopsOnTerminal() throws {
         let chain = try #require(MarkovChain<String>(maximumOrder: 1))
 

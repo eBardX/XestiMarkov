@@ -77,6 +77,9 @@ extension ContextSequence: Codable {
 // MARK: - Comparable
 
 extension ContextSequence: Comparable {
+
+    // MARK: Internal Type Methods
+
     internal static func < (lhs: Self,
                             rhs: Self) -> Bool {
         lhs.contexts.lexicographicallyPrecedes(rhs.contexts)

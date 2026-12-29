@@ -336,6 +336,31 @@ extension BlendedGeneratorTests {
     }
 
     @Test
+    func weights_nonFiniteBlendWeight_isExcluded() throws {
+        let mc1 = try #require(MarkovChain<String>(maximumOrder: 1))
+
+        mc1.analyzer().analyze(sequence: ["a"])
+
+        let mc2 = try #require(MarkovChain<String>(maximumOrder: 1))
+
+        mc2.analyzer().analyze(sequence: ["b"])
+
+        let src1: any MarkovChain<String>.Generator = try #require(SimpleGenerator(markovChain: mc1,
+                                                                                   order: 1))
+        let src2: any MarkovChain<String>.Generator = try #require(SimpleGenerator(markovChain: mc2,
+                                                                                   order: 1))
+
+        for badWeight in [Double.infinity, .nan] {
+            let blend: @Sendable (Int, [String]) -> [Double] = { _, _ in [badWeight, 1.0] }
+            let gen = try #require(BlendedGenerator(sources: [src1, src2], blendWeights: blend))
+            let weights = gen.weights(after: .begin)
+
+            #expect(weights.map(\.target) == [.state("b")])
+            #expect(weights.map(\.weight) == [1.0])
+        }
+    }
+
+    @Test
     func weights_sourceMissing_redistributes() throws {
         let mc1 = try #require(MarkovChain<String>(maximumOrder: 1))
 

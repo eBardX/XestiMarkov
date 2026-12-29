@@ -5,7 +5,7 @@
 ///
 /// Two instances created with the same seed produce the same sequence. Pass
 /// one to a generator factory such as ``MarkovChain/generator(order:startsAtBegin:stopsAtEnd:using:)``
-/// to make generation reproducible: the same chain, options and seed always
+/// to make generation reproducible: the same chain, options, and seed always
 /// generate the same states.
 ///
 /// This generator uses the SplitMix64 algorithm. It is fast and statistically

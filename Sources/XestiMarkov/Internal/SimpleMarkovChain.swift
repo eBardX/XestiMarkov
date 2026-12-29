@@ -35,12 +35,12 @@ extension SimpleMarkovChain {
         let roll = UInt.random(in: 0..<totalWeight,
                                using: &rng)
 
-        var runWeight: UInt = 0
+        var runningWeight: UInt = 0
 
         for outPair in outPairs where outPair.outIndex != excludedOutIndex {
-            runWeight += outPair.weight
+            runningWeight += outPair.weight
 
-            if roll < runWeight {
+            if roll < runningWeight {
                 return outPair.outIndex
             }
         }

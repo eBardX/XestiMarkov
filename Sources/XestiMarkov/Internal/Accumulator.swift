@@ -87,7 +87,7 @@ extension Accumulator: Codable {
     internal func encode(to encoder: any Encoder) throws {
         var container = encoder.unkeyedContainer()
 
-        for (key, value) in weightMap {
+        for (key, value) in weightMap.sorted(by: { $0.key < $1.key }) {
             var nestedContainer = container.nestedUnkeyedContainer()
 
             try nestedContainer.encode(key.inIndex)

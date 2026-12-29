@@ -15,8 +15,8 @@ extension MarkovChain {
     /// generation just as this one does wherever its transitions are kept.
     /// This Markov chain is not changed.
     ///
-    /// - Parameter isIncluded: Called with each ``Transition`` of this Markov
-    ///                         chain. Return `true` to keep it.
+    /// - Parameter isIncluded:  Called with each ``Transition`` of this Markov
+    ///                          chain. Return `true` to keep it.
     ///
     /// - Returns:  A new Markov chain with the selected transitions.
     ///

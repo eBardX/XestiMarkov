@@ -15,7 +15,7 @@ extension MarkovChain {
     /// current context is left out, and the remaining weights are
     /// renormalized.
     ///
-    /// - Parameter sources:    Two or more `(generator, weight)` pairs. Weights
+    /// - Parameter sources:    The `(generator, weight)` pairs to blend. Weights
     ///                         are unnormalized positive finite values.
     /// - Parameter rng:        The random number generator to sample with.
     ///                         Pass a ``SeededRandomNumberGenerator`` for
@@ -172,9 +172,9 @@ extension MarkovChain {
     /// Creates a generator that restarts from the beginning whenever the source
     /// reaches a terminal state.
     ///
-    /// When the underlying source returns `nil` during `generate(upTo:)` or
-    /// `generate(until:)`, the internal history is reset and generation
-    /// continues from `.begin`. For single-step `next(after:)` calls, one
+    /// When the underlying source returns `nil` during any of the `generate`
+    /// methods, the internal history is reset and generation continues from
+    /// `.begin`. For single-step `next(after:)` calls, one
     /// restart is attempted; if the source returns `nil` again, `nil` is
     /// returned.
     ///

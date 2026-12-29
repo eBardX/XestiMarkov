@@ -78,7 +78,7 @@ extension MarkovChain.Analyzer {
     public func merge(_ other: MarkovChain<State>) {
         let (sourceInMap, sourceOutMap, sourceAccumulator) = other.snapshot
 
-        for (key, weight) in sourceAccumulator.weightMap {
+        for (key, weight) in sourceAccumulator.weightMap.sorted(by: { $0.key < $1.key }) {
             guard let inContext = sourceInMap[key.inIndex]
             else { continue }
 
